@@ -1,0 +1,22 @@
+# ── ONE-TIME SETUP (per new project) ──────────────────────
+git init
+git config --global user.email "you@example.com"
+git config --global user.name "Your Name"
+
+# Create/check .gitignore BEFORE first add — should contain:
+# .env
+# flask_session/
+# __pycache__/
+# *.pyc
+# venv/
+# env/
+
+git remote add origin https://github.com/your-username/your-repo.git
+git branch -M main
+
+
+# ── EVERY TIME YOU PUSH CHANGES ───────────────────────────
+git add .
+git status              # check .env is NOT in the list before continuing
+git commit -m "describe your change here"
+git push -u origin main   # only needed the very first push; after that, "git push" alone works

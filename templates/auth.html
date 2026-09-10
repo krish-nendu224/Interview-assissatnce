@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrackIt AI - Placement Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #06080D;
+            --bg-2: #0B1019;
+            --surface: #101722;
+            --input-bg: #0A0F17;
+            --border: rgba(148, 163, 184, 0.12);
+            --accent-1: #6366F1;
+            --accent-2: #22D3EE;
+            --text: #F8FAFC;
+            --text-secondary: #CBD5E1;
+            --text-muted: #94A3B8;
+            --danger: #f87171;
+            --success: #34d399;
+        }
+
+        * { box-sizing: border-box; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        h1, h2, h3, h4, h5, h6 { font-family: 'Space Grotesk', sans-serif; }
+
+        /* ---------- TOP NAV ---------- */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2.5rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .brand-mark { width: 30px; height: 30px; flex-shrink: 0; }
+
+        .nav-actions .btn-ghost {
+            color: var(--text-muted);
+            background: none;
+            border: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            transition: color 0.2s ease;
+        }
+        .nav-actions .btn-ghost:hover { color: var(--text); }
+
+        .nav-actions .btn-signup {
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            border: none;
+            color: #05070D;
+            font-weight: 600;
+            padding: 0.5rem 1.3rem;
+            border-radius: 8px;
+            transition: filter 0.2s ease, transform 0.2s ease;
+        }
+        .nav-actions .btn-signup:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+        /* ---------- SHELL ---------- */
+        .shell {
+            max-width: 1180px;
+            margin: 1.5rem auto 3rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .auth-shell {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            min-height: 660px;
+            box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.55);
+            animation: cardIn 0.5s ease both;
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 900px) {
+            .auth-shell { grid-template-columns: 1fr; min-height: 0; }
+            .visual-panel { display: none; }
+        }
+
+        /* ---------- VISUAL PANEL ---------- */
+        .visual-panel {
+            position: relative;
+            padding: 3.5rem 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background:
+                radial-gradient(circle at 12% 8%, rgba(99, 102, 241, 0.14), transparent 55%),
+                radial-gradient(circle at 92% 88%, rgba(34, 211, 238, 0.08), transparent 50%),
+                var(--bg-2);
+            border-right: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .network-canvas {
+            position: absolute;
+            inset: 0;
+            opacity: 0.85;
+        }
+
+        .visual-panel-content { position: relative; z-index: 2; }
+
+        .visual-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .visual-eyebrow .pulse-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--accent-2);
+            box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.6);
+            animation: pulseDot 2.4s ease-in-out infinite;
+        }
+
+        @keyframes pulseDot {
+            0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.5); }
+            70% { box-shadow: 0 0 0 6px rgba(34, 211, 238, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); }
+        }
+
+        .visual-panel h2 {
+            font-size: 1.95rem;
+            font-weight: 700;
+            line-height: 1.25;
+            margin-bottom: 0;
+            max-width: 14ch;
+            color: var(--text);
+        }
+
+        .brief-copy {
+            position: relative;
+            z-index: 2;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.65;
+            max-width: 36ch;
+            margin: 1rem 0 0 0;
+        }
+
+        .benefit-list {
+            position: relative;
+            z-index: 2;
+            margin-top: 1.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .benefit-item { display: flex; align-items: flex-start; gap: 0.75rem; }
+
+        .benefit-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--accent-2);
+            font-size: 0.8rem;
+        }
+
+        .benefit-text strong {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .benefit-text span {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            margin-top: 1px;
+        }
+
+        /* process indicator */
+        .process-line {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
+            margin-top: 1.9rem;
+        }
+
+        .process-step { display: flex; align-items: center; gap: 0.55rem; }
+
+        .process-step .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-2);
+            box-shadow: 0 0 8px rgba(34, 211, 238, 0.6);
+        }
+
+        .process-step span {
+            font-size: 0.82rem;
+            color: var(--text);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .process-sep {
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+            margin: 0 0.85rem;
+            min-width: 16px;
+        }
+
+        /* ---------- FORM PANEL ---------- */
+        .form-panel {
+            padding: 3.25rem 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-2);
+            font-size: 1.05rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .form-panel h1 {
+            font-size: 1.65rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+            transition: opacity 0.2s ease;
+        }
+
+        .form-subtext {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .field-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 0.4rem;
+            display: block;
+        }
+
+        .field-group { margin-bottom: 1.15rem; }
+
+        .form-control {
+            background-color: var(--input-bg) !important;
+            border: 1px solid var(--border);
+            color: var(--text) !important;
+            padding: 0.7rem 0.9rem;
+            border-radius: 9px;
+            font-size: 0.92rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-control::placeholder { color: var(--text-muted); opacity: 0.7; }
+
+        .form-control:focus {
+            border-color: var(--accent-1);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+        }
+
+        .input-group-text {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        .input-group .form-control { border-left: none; }
+        .input-group-text.trailing { border-left: none; cursor: pointer; transition: color 0.2s ease; }
+        .input-group-text.trailing:hover { color: var(--accent-2); }
+
+        /* password strength - restyle the Bootstrap utility classes the JS toggles directly */
+        #passwordMeterContainer { margin-top: 0.6rem; }
+        #passwordMeter.bg-danger  { background: var(--danger) !important; }
+        #passwordMeter.bg-warning { background: #fbbf24 !important; }
+        #passwordMeter.bg-success { background: linear-gradient(90deg, var(--accent-1), var(--accent-2)) !important; }
+        #strengthText.text-danger  { color: var(--danger) !important; }
+        #strengthText.text-warning { color: #fbbf24 !important; }
+        #strengthText.text-success { color: var(--accent-2) !important; }
+
+        .btn-primary-gradient {
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            border: none;
+            color: #05070D;
+            font-weight: 700;
+            padding: 0.78rem;
+            border-radius: 9px;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+        }
+
+        .btn-primary-gradient:hover {
+            filter: brightness(1.06);
+            color: #05070D;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px -12px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-primary-gradient:disabled { opacity: 0.7; transform: none; box-shadow: none; }
+
+        .toggle-link {
+            color: var(--accent-2);
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .toggle-link:hover { text-decoration: underline; }
+
+        .form-check-input { background-color: var(--input-bg); border-color: var(--border); }
+        .form-check-input:checked { background-color: var(--accent-1); border-color: var(--accent-1); }
+
+        /* alerts - restyle the Bootstrap classes the JS sets directly */
+        #alertBox { border-radius: 9px; border: 1px solid; animation: alertIn 0.25s ease both; }
+        @keyframes alertIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+        .alert-danger  { background: rgba(248, 113, 113, 0.08); border-color: rgba(248, 113, 113, 0.3) !important; color: var(--danger); }
+        .alert-success { background: rgba(34, 211, 238, 0.08); border-color: rgba(34, 211, 238, 0.3) !important; color: var(--accent-2); }
+
+        .trust-line {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            margin-top: 1.4rem;
+            justify-content: center;
+        }
+        .trust-line i { color: var(--accent-2); font-size: 0.8rem; }
+
+        @media (max-width: 900px) {
+            .form-panel { padding: 2.5rem 1.75rem; }
+        }
+        @media (max-width: 480px) {
+            .top-nav { padding: 1.25rem 1.25rem; }
+            .shell { padding: 0 1rem; }
+            .form-panel { padding: 2rem 1.25rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="top-nav">
+    <a class="brand" href="#">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="6" r="2.4" fill="#22D3EE"/>
+            <circle cx="7" cy="22" r="2.4" fill="#6366F1"/>
+            <circle cx="25" cy="22" r="2.4" fill="#6366F1"/>
+            <path d="M16 8.5L8 20M16 8.5L24 20M9 22H23" stroke="url(#navBrandGrad)" stroke-width="1.4" stroke-linecap="round"/>
+            <defs>
+                <linearGradient id="navBrandGrad" x1="7" y1="6" x2="25" y2="22" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#22D3EE"/>
+                    <stop offset="1" stop-color="#6366F1"/>
+                </linearGradient>
+            </defs>
+        </svg>
+        CrackIt AI
+    </a>
+    <div class="nav-actions d-flex align-items-center gap-2">
+        <button class="btn-ghost" onclick="showAuthSection('login')">Login</button>
+        <button class="btn-signup" onclick="showAuthSection('signup')">Sign Up</button>
+    </div>
+</nav>
+
+<div class="shell">
+    <div class="auth-shell" id="authAnchor">
+
+        <div class="visual-panel">
+            <canvas class="network-canvas" id="networkCanvas"></canvas>
+
+            <div class="visual-panel-content">
+                <div class="visual-eyebrow"><span class="pulse-dot"></span>AI-powered interview coach</div>
+                <h2>Prepare smarter. Interview with confidence.</h2>
+                <p class="brief-copy">Practice realistic interviews with an AI coach designed around your role, experience, and career goals.</p>
+
+                <div class="benefit-list">
+                    <div class="benefit-item">
+                        <div class="benefit-icon"><i class="fa-solid fa-comments"></i></div>
+                        <div class="benefit-text">
+                            <strong>AI Mock Interviews</strong>
+                            <span>Practice realistic interview conversations.</span>
+                        </div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-icon"><i class="fa-solid fa-chart-line"></i></div>
+                        <div class="benefit-text">
+                            <strong>Personalized Feedback</strong>
+                            <span>Understand your strengths and areas to improve.</span>
+                        </div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-icon"><i class="fa-solid fa-bullseye"></i></div>
+                        <div class="benefit-text">
+                            <strong>Role-Specific Preparation</strong>
+                            <span>Prepare for the technical and behavioral questions that matter.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="process-line">
+                <div class="process-step"><span class="dot"></span><span>Practice</span></div>
+                <div class="process-sep"></div>
+                <div class="process-step"><span class="dot"></span><span>Feedback</span></div>
+                <div class="process-sep"></div>
+                <div class="process-step"><span class="dot"></span><span>Improve</span></div>
+            </div>
+        </div>
+
+        <div class="form-panel">
+            <div id="alertBox" class="alert d-none py-2 px-3 small mb-3" role="alert"></div>
+
+            <form id="authForm" novalidate>
+                <div class="form-icon"><i class="fa-solid fa-user-plus"></i></div>
+                <h1 id="formTitle">Sign in to your session</h1>
+                <p class="form-subtext" id="formSubtext">Pick up your placement prep right where you left off.</p>
+
+                <div class="field-group">
+                    <label class="field-label">Email address</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-envelope"></i></span>
+                        <input type="email" id="email" class="form-control" placeholder="you@university.edu" required>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+                        <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+                        <button type="button" id="togglePassword" class="input-group-text trailing">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+
+                    <div id="passwordMeterContainer" class="d-none mt-2">
+                        <div class="d-flex justify-content-between mb-1" style="font-size: 11px;">
+                            <span class="text-muted">Password strength</span>
+                            <span id="strengthText" class="fw-bold text-danger">Weak</span>
+                        </div>
+                        <div class="w-100 rounded-pill" style="height: 4px; background: var(--input-bg);">
+                            <div id="passwordMeter" class="bg-danger rounded-pill" style="height: 4px; width: 0%; transition: width 0.3s ease;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="loginOptions" class="d-flex justify-content-between align-items-center mb-3" style="font-size: 0.85rem;">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="rememberMe">
+                        <label class="form-check-label text-muted" for="rememberMe">Remember me</label>
+                    </div>
+                    <a href="#" class="toggle-link" style="font-size: 0.85rem;">Forgot password?</a>
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn btn-primary-gradient w-100 mb-3">
+                    <span id="btnText">Sign in</span>
+                    <span id="btnSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                </button>
+
+                <div class="text-center" style="font-size: 0.88rem;">
+                    <span id="toggleText" class="text-muted">New to CrackIt?</span>
+                    <span id="toggleStateLink" class="toggle-link ms-1">Create an account</span>
+                </div>
+
+                <div class="trust-line"><i class="fa-solid fa-shield-halved"></i>Secure authentication</div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="/static/firebase-config.js"></script>
+
+<script>
+    const canvas = document.getElementById('networkCanvas');
+    const ctx = canvas.getContext('2d');
+    let panelEl = document.querySelector('.visual-panel');
+
+    function resizeCanvas() {
+        canvas.width = panelEl.offsetWidth;
+        canvas.height = panelEl.offsetHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const NODE_COUNT = 26;
+    const nodes = Array.from({ length: NODE_COUNT }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.2,
+        vy: (Math.random() - 0.5) * 0.2,
+        r: Math.random() * 1.4 + 0.8
+    }));
+
+    function drawNetwork() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        nodes.forEach(n => {
+            n.x += n.vx;
+            n.y += n.vy;
+            if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+            if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+        });
+
+        for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+                const dx = nodes[i].x - nodes[j].x;
+                const dy = nodes[i].y - nodes[j].y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 140) {
+                    ctx.strokeStyle = `rgba(99, 102, 241, ${0.14 * (1 - dist / 140)})`;
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(nodes[i].x, nodes[i].y);
+                    ctx.lineTo(nodes[j].x, nodes[j].y);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        nodes.forEach(n => {
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(34, 211, 238, 0.5)';
+            ctx.fill();
+        });
+
+        requestAnimationFrame(drawNetwork);
+    }
+    drawNetwork();
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    let isSignUpState = false;
+    const authForm = document.getElementById('authForm');
+    const formTitle = document.getElementById('formTitle');
+    const formSubtext = document.getElementById('formSubtext');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const togglePasswordBtn = document.getElementById('togglePassword');
+    const passwordMeterContainer = document.getElementById('passwordMeterContainer');
+    const passwordMeter = document.getElementById('passwordMeter');
+    const strengthText = document.getElementById('strengthText');
+    const loginOptions = document.getElementById('loginOptions');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const btnSpinner = document.getElementById('btnSpinner');
+    const toggleText = document.getElementById('toggleText');
+    const toggleStateLink = document.getElementById('toggleStateLink');
+    const alertBox = document.getElementById('alertBox');
+
+    function showAuthSection(viewMode) {
+        document.getElementById('authAnchor').scrollIntoView({ behavior: 'smooth' });
+        if(viewMode === 'signup' && !isSignUpState) { toggleStateLink.click(); }
+        if(viewMode === 'login' && isSignUpState) { toggleStateLink.click(); }
+    }
+
+    toggleStateLink.addEventListener('click', () => {
+        isSignUpState = !isSignUpState;
+        clearAlert();
+        authForm.reset();
+        evaluatePasswordStrength("");
+
+        if (isSignUpState) {
+            formTitle.textContent = "Create your placement profile";
+            formSubtext.textContent = "Sign up to start practicing with your AI interview coach.";
+            btnText.textContent = "Create account";
+            toggleText.textContent = "Already have an account?";
+            toggleStateLink.textContent = "Sign in";
+            loginOptions.classList.add('d-none');
+            passwordMeterContainer.classList.remove('d-none');
+        } else {
+            formTitle.textContent = "Sign in to your session";
+            formSubtext.textContent = "Pick up your placement prep right where you left off.";
+            btnText.textContent = "Sign in";
+            toggleText.textContent = "New to CrackIt?";
+            toggleStateLink.textContent = "Create an account";
+            loginOptions.classList.remove('d-none');
+            passwordMeterContainer.classList.add('d-none');
+        }
+    });
+
+    togglePasswordBtn.addEventListener('click', () => {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        togglePasswordBtn.querySelector('i').classList.toggle('fa-eye');
+        togglePasswordBtn.querySelector('i').classList.toggle('fa-eye-slash');
+    });
+
+    passwordInput.addEventListener('input', (e) => {
+        if (isSignUpState) evaluatePasswordStrength(e.target.value);
+    });
+
+    function evaluatePasswordStrength(pwd) {
+        let score = 0;
+        if (pwd.length >= 8) score++;
+        if (/[A-Z]/.test(pwd)) score++;
+        if (/[0-9]/.test(pwd)) score++;
+        if (/[@$!%*?&]/.test(pwd)) score++;
+
+        if (pwd.length === 0) {
+            passwordMeter.style.width = "0%";
+            strengthText.textContent = "Empty";
+            return;
+        }
+
+        if (score <= 2) {
+            passwordMeter.className = "bg-danger rounded-pill";
+            passwordMeter.style.width = "33%";
+            strengthText.textContent = "Weak";
+            strengthText.className = "fw-bold text-danger";
+        } else if (score === 3) {
+            passwordMeter.className = "bg-warning rounded-pill";
+            passwordMeter.style.width = "66%";
+            strengthText.textContent = "Medium";
+            strengthText.className = "fw-bold text-warning";
+        } else if (score === 4) {
+            passwordMeter.className = "bg-success rounded-pill";
+            passwordMeter.style.width = "100%";
+            strengthText.textContent = "Strong";
+            strengthText.className = "fw-bold text-success";
+        }
+    }
+
+    function showAlert(type, message) {
+        alertBox.className = `alert alert-${type === 'error' ? 'danger' : 'success'} py-2 px-3 small mb-3`;
+        alertBox.textContent = message;
+        alertBox.classList.remove('d-none');
+    }
+
+    function clearAlert() { alertBox.classList.add('d-none'); }
+
+    authForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearAlert();
+
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+            showAlert('error', 'Please use a standard email format.');
+            return;
+        }
+        
+        // Updated check: Allows passwords meeting Firebase's minimum length (>= 6 chars)
+        if (isSignUpState && password.length < 6) {
+            showAlert('error', 'Password must be at least 6 characters long.');
+            return;
+        }
+
+        submitBtn.disabled = true;
+        btnSpinner.classList.remove('d-none');
+
+        try {
+            if (isSignUpState) {
+                await auth.createUserWithEmailAndPassword(email, password);
+
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+
+                if (response.ok) {
+                    showAlert('success', "Account established! Switching view to Login...");
+                    setTimeout(() => { toggleStateLink.click(); }, 1500);
+                } else {
+                    showAlert('error', 'Auth created, but backend DB setup failed.');
+                    submitBtn.disabled = false;
+                    btnSpinner.classList.add('d-none');
+                }
+            } else {
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                const idToken = await userCredential.user.getIdToken();
+
+                showAlert('success', "Authenticating secure keys across network layers...");
+
+                setTimeout(async () => {
+                    try {
+                        const response = await fetch('/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ idToken })
+                        });
+                        const resData = await response.json();
+
+                        if (response.ok) {
+                            showAlert('success', "Session approved! Launching interface...");
+                            setTimeout(() => { window.location.href = "/welcome"; }, 500);
+                        } else {
+                            showAlert('error', resData.message || 'Error processing backend verification payload.');
+                            submitBtn.disabled = false;
+                            btnSpinner.classList.add('d-none');
+                        }
+                    } catch (innerErr) {
+                        showAlert('error', 'Failed connection step with Flask app framework server.');
+                        submitBtn.disabled = false;
+                        btnSpinner.classList.add('d-none');
+                    }
+                }, 1500);
+            }
+        } catch (error) {
+            showAlert('error', error.message || 'System connection timed out.');
+            submitBtn.disabled = false;
+            btnSpinner.classList.add('d-none');
+        }
+    });
+</script>
+</body>
+</html>

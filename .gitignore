@@ -1,0 +1,3 @@
+.env
+serviceAccountKey.json
+firebase-config.jsmodels/stt_model/model.safetensors

@@ -1,0 +1,741 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome | AI Placement Assistant</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-blue: #38bdf8;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .welcome-card {
+            background-color: var(--card-bg);
+            border: 1px solid #334155;
+            padding: 3rem;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .user-email {
+            color: var(--accent-blue);
+            font-weight: 600;
+        }
+
+        p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .btn-launch {
+            background-color: var(--accent-blue);
+            color: #0f172a;
+            border: none;
+            padding: 0.8rem 2rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-launch:hover {
+            background-color: #7dd3fc;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="welcome-card">
+        <h1>WELCOME!</h1>
+        <p>Logged in securely as:<br><span class="user-email">{{ email }}</span></p>
+        <p>Your cloud-connected AI environment is fully loaded and primed for practice.</p>
+        <a href="/onboarding" class="btn-launch">Launch Placement Suite</a>
+    </div>
+
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome | AI Placement Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #060606;
+            --surface-1: #0C0C0C;
+            --surface-2: #121212;
+            --surface-3: #191919;
+            --border: #262626;
+            --border-soft: #1B1B1B;
+
+            --text-1: #F8FAFC;
+            --text-2: #CBD5E1;
+            --text-3: #94A3B8;
+
+            --blue: #4F7CFF;
+            --indigo: #7C6FFF;
+            --cyan: #43D9E8;
+
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text-1);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        h1, h2, .brand-name, .btn-primary, .btn-secondary {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        /* ===== Ambient background ===== */
+        .bg-field {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(55% 45% at 82% 6%, rgba(79, 124, 255, 0.07), transparent 60%),
+                radial-gradient(40% 35% at 6% 26%, rgba(124, 111, 255, 0.045), transparent 60%),
+                radial-gradient(30% 25% at 50% 100%, rgba(67, 217, 232, 0.03), transparent 60%);
+        }
+
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(248,250,252,0.028) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(248,250,252,0.028) 1px, transparent 1px);
+            background-size: 64px 64px;
+            mask-image: radial-gradient(ellipse 70% 60% at 60% 10%, black 20%, transparent 75%);
+        }
+
+        .page { position: relative; z-index: 1; }
+
+        /* ===== Navigation ===== */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.35rem clamp(1.25rem, 4vw, 3.5rem);
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--blue), var(--indigo));
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 6px 16px -6px rgba(79,124,255,0.55);
+            flex-shrink: 0;
+        }
+
+        .brand-mark svg { width: 18px; height: 18px; }
+
+        .brand-name {
+            font-weight: 600;
+            font-size: 1.02rem;
+            letter-spacing: -0.01em;
+            color: var(--text-1);
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.4rem 0.55rem 0.4rem 0.4rem;
+            border: 1px solid var(--border-soft);
+            border-radius: 999px;
+            background: rgba(255,255,255,0.015);
+        }
+
+        .avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--indigo), var(--cyan));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #06101f;
+            flex-shrink: 0;
+        }
+
+        .user-email-nav {
+            font-size: 0.85rem;
+            color: var(--text-2);
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* ===== Hero ===== */
+        .hero {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            align-items: center;
+            gap: 3rem;
+            padding: clamp(3rem, 7vw, 6rem) clamp(1.25rem, 4vw, 3.5rem) clamp(2.5rem, 6vw, 4.5rem);
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.85rem;
+            border: 1px solid rgba(79, 124, 255, 0.35);
+            background: rgba(79, 124, 255, 0.08);
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: #9DB6FF;
+            margin-bottom: 1.75rem;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #63E6A8;
+            box-shadow: 0 0 0 3px rgba(99, 230, 168, 0.22);
+        }
+
+        .hero h1 {
+            font-size: clamp(2.4rem, 4.4vw, 3.5rem);
+            line-height: 1.12;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin: 0 0 1.35rem;
+            color: var(--text-1);
+        }
+
+        .hero h1 .accent-line {
+            display: block;
+            background: linear-gradient(100deg, #8DA8FF 0%, #A594FF 55%, #6FE0EA 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-sub {
+            font-size: 1.05rem;
+            line-height: 1.65;
+            color: var(--text-3);
+            max-width: 46ch;
+            margin: 0 0 1.6rem;
+        }
+
+        .signed-in {
+            font-size: 0.9rem;
+            color: var(--text-3);
+            margin: 0 0 2.1rem;
+        }
+
+        .signed-in .email-highlight {
+            color: var(--text-2);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1px;
+        }
+
+        .cta-row {
+            display: flex;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.85rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #fff;
+            background: linear-gradient(135deg, #5B85FF, #7C6FFF);
+            box-shadow: 0 10px 24px -10px rgba(91, 133, 255, 0.65);
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 30px -10px rgba(91, 133, 255, 0.75);
+        }
+
+        .btn-primary .arrow { transition: transform 0.18s ease; }
+        .btn-primary:hover .arrow { transform: translateX(3px); }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.85rem 1.4rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-2);
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: rgba(124, 111, 255, 0.5);
+            color: var(--text-1);
+            background: rgba(124, 111, 255, 0.06);
+        }
+
+        /* ===== AI visual ===== */
+        .hero-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            height: 420px;
+        }
+
+        .orb-field {
+            position: relative;
+            width: 380px;
+            height: 380px;
+        }
+
+        .orb-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(124, 111, 255, 0.18);
+            inset: 0;
+        }
+
+        .orb-ring.r2 { inset: 40px; border-color: rgba(79, 124, 255, 0.16); animation: spin-slow 34s linear infinite; }
+        .orb-ring.r3 { inset: 80px; border-color: rgba(67, 217, 232, 0.14); animation: spin-slow 26s linear infinite reverse; }
+
+        .orb-core {
+            position: absolute;
+            inset: 118px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, rgba(140, 160, 255, 0.55), rgba(79, 124, 255, 0.18) 55%, transparent 75%);
+            filter: blur(0.3px);
+        }
+
+        .orb-core::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle at 65% 70%, rgba(67, 217, 232, 0.35), transparent 60%);
+        }
+
+        .orb-node {
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #B9C6FF;
+            box-shadow: 0 0 12px 2px rgba(124, 111, 255, 0.7);
+        }
+
+        .orb-node.n1 { top: 8%; left: 52%; }
+        .orb-node.n2 { top: 30%; left: 92%; background: #8DE9F0; box-shadow: 0 0 12px 2px rgba(67, 217, 232, 0.65); }
+        .orb-node.n3 { top: 78%; left: 85%; }
+        .orb-node.n4 { top: 88%; left: 30%; background: #8DE9F0; box-shadow: 0 0 12px 2px rgba(67, 217, 232, 0.65); }
+        .orb-node.n5 { top: 62%; left: 4%; }
+        .orb-node.n6 { top: 18%; left: 10%; background: #8DE9F0; box-shadow: 0 0 12px 2px rgba(67, 217, 232, 0.65); }
+
+        .orb-lines { position: absolute; inset: 0; opacity: 0.5; }
+
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse-orb {
+            0%, 100% { opacity: 0.9; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.03); }
+        }
+
+        .orb-core { animation: pulse-orb 5s ease-in-out infinite; }
+
+        /* ===== Toolkit ===== */
+        .toolkit {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 1rem clamp(1.25rem, 4vw, 3.5rem) clamp(2rem, 5vw, 3rem);
+        }
+
+        .toolkit h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin: 0 0 1.5rem;
+            color: var(--text-1);
+        }
+
+        .toolkit-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+
+        .toolkit-card {
+            background: var(--surface-2);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--radius-md);
+            padding: 1.6rem 1.5rem;
+            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+        }
+
+        .toolkit-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(79, 124, 255, 0.35);
+            background: var(--surface-3);
+        }
+
+        .toolkit-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(79, 124, 255, 0.1);
+            border: 1px solid rgba(79, 124, 255, 0.22);
+            margin-bottom: 1.1rem;
+        }
+
+        .toolkit-icon svg { width: 19px; height: 19px; }
+
+        .toolkit-card h3 {
+            font-size: 1.02rem;
+            font-weight: 600;
+            margin: 0 0 0.55rem;
+            color: var(--text-1);
+        }
+
+        .toolkit-card p {
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: var(--text-3);
+            margin: 0;
+        }
+
+        /* ===== AI Insight ===== */
+        .insight-wrap {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 clamp(1.25rem, 4vw, 3.5rem) clamp(3rem, 6vw, 4.5rem);
+        }
+
+        .insight-panel {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            background: linear-gradient(120deg, rgba(79,124,255,0.09), rgba(124,111,255,0.05) 55%, rgba(67,217,232,0.06));
+            border: 1px solid var(--border-soft);
+            border-radius: var(--radius-md);
+            padding: 1.5rem 1.75rem;
+        }
+
+        .insight-header {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #A9BBFF;
+            margin: 0 0 0.4rem;
+            letter-spacing: 0.01em;
+        }
+
+        .insight-text {
+            font-size: 0.92rem;
+            color: var(--text-2);
+            line-height: 1.6;
+            margin: 0;
+            max-width: 62ch;
+        }
+
+        .insight-link {
+            flex-shrink: 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-1);
+            padding: 0.65rem 1.1rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            transition: border-color 0.18s ease, background 0.18s ease;
+            white-space: nowrap;
+        }
+
+        .insight-link:hover {
+            border-color: rgba(124, 111, 255, 0.5);
+            background: rgba(124, 111, 255, 0.08);
+        }
+
+        /* ===== Footer ===== */
+        footer {
+            border-top: 1px solid var(--border-soft);
+            padding: 1.75rem clamp(1.25rem, 4vw, 3.5rem);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .footer-brand {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-2);
+        }
+
+        .footer-tagline {
+            font-size: 0.8rem;
+            color: var(--text-3);
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 992px) {
+            .hero { grid-template-columns: 1fr; gap: 2.5rem; text-align: left; }
+            .hero-visual { height: 300px; }
+            .orb-field { width: 280px; height: 280px; }
+            .orb-core { inset: 88px; }
+            .orb-ring.r2 { inset: 30px; }
+            .orb-ring.r3 { inset: 58px; }
+            .toolkit-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 640px) {
+            .navbar { padding: 1.1rem 1.25rem; }
+            .user-email-nav { max-width: 130px; }
+            .hero { padding-top: 2.5rem; }
+            .hero-visual { display: none; }
+            .cta-row { flex-direction: column; align-items: stretch; }
+            .btn-primary, .btn-secondary { justify-content: center; }
+            .toolkit-grid { grid-template-columns: 1fr; }
+            .insight-panel { flex-direction: column; align-items: flex-start; }
+            .insight-link { align-self: stretch; text-align: center; }
+            footer { flex-direction: column; align-items: flex-start; gap: 0.3rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .orb-ring.r2, .orb-ring.r3, .orb-core { animation: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-field"></div>
+    <div class="bg-grid"></div>
+
+    <div class="page">
+        <nav class="navbar">
+            <div class="brand">
+                <span class="brand-mark">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2.5L13.9 8.8L20.2 10.7L13.9 12.6L12 18.9L10.1 12.6L3.8 10.7L10.1 8.8L12 2.5Z" fill="#F8FAFC"/>
+                        <circle cx="18.5" cy="18.5" r="2" fill="#F8FAFC"/>
+                    </svg>
+                </span>
+                <span class="brand-name">AI Placement Assistant</span>
+            </div>
+
+            <div class="user-chip">
+                <span class="avatar" id="userAvatar">U</span>
+                <span class="user-email-nav" id="userEmailNav">{{ email }}</span>
+            </div>
+        </nav>
+
+        <section class="hero">
+            <div class="hero-left">
+                <span class="status-badge"><span class="status-dot"></span> AI Environment Ready</span>
+
+                <h1>
+                    Welcome back.
+                    <span class="accent-line">Let's get you interview-ready.</span>
+                </h1>
+
+                <p class="hero-sub">
+                    Your personalized AI interview workspace is ready. Practice realistic interviews, sharpen your answers, and receive intelligent feedback to improve your performance.
+                </p>
+
+                <p class="signed-in">Signed in as <span class="email-highlight">{{ email }}</span></p>
+
+                <div class="cta-row">
+                    <a href="/onboarding" class="btn-primary">Start Preparing <span class="arrow">→</span></a>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="orb-field">
+                    <div class="orb-ring r1"></div>
+                    <div class="orb-ring r2"></div>
+                    <div class="orb-ring r3"></div>
+                    <div class="orb-core"></div>
+
+                    <svg class="orb-lines" viewBox="0 0 380 380" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="198" y1="30" x2="190" y2="190" stroke="url(#lg1)" stroke-width="1"/>
+                        <line x1="350" y1="114" x2="190" y2="190" stroke="url(#lg2)" stroke-width="1"/>
+                        <line x1="323" y1="296" x2="190" y2="190" stroke="url(#lg1)" stroke-width="1"/>
+                        <line x1="114" y1="334" x2="190" y2="190" stroke="url(#lg2)" stroke-width="1"/>
+                        <line x1="15" y1="235" x2="190" y2="190" stroke="url(#lg1)" stroke-width="1"/>
+                        <line x1="38" y1="68" x2="190" y2="190" stroke="url(#lg2)" stroke-width="1"/>
+                        <defs>
+                            <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#7C6FFF" stop-opacity="0.5"/>
+                                <stop offset="100%" stop-color="#7C6FFF" stop-opacity="0"/>
+                            </linearGradient>
+                            <linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#43D9E8" stop-opacity="0.5"/>
+                                <stop offset="100%" stop-color="#43D9E8" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+
+                    <div class="orb-node n1"></div>
+                    <div class="orb-node n2"></div>
+                    <div class="orb-node n3"></div>
+                    <div class="orb-node n4"></div>
+                    <div class="orb-node n5"></div>
+                    <div class="orb-node n6"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="toolkit">
+            <h2>Your preparation toolkit</h2>
+            <div class="toolkit-grid">
+                <div class="toolkit-card">
+                    <span class="toolkit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="9" y="2" width="6" height="12" rx="3" stroke="#8DA8FF" stroke-width="1.6"/>
+                            <path d="M5 11a7 7 0 0 0 14 0" stroke="#8DA8FF" stroke-width="1.6" stroke-linecap="round"/>
+                            <path d="M12 18v4M9 22h6" stroke="#8DA8FF" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <h3>AI Mock Interviews</h3>
+                    <p>Practice realistic interview conversations with an AI interviewer and build confidence before the real interview.</p>
+                </div>
+
+                <div class="toolkit-card">
+                    <span class="toolkit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 3l1.4 3.6L17 8l-3.6 1.4L12 13l-1.4-3.6L7 8l3.6-1.4L12 3z" stroke="#8DA8FF" stroke-width="1.5" stroke-linejoin="round"/>
+                            <path d="M19 14l0.7 1.8L21.5 16.5l-1.8 0.7L19 19l-0.7-1.8-1.8-0.7 1.8-0.7L19 14z" fill="#8DA8FF"/>
+                        </svg>
+                    </span>
+                    <h3>Smart Question Practice</h3>
+                    <p>Practice technical and behavioral questions tailored to your role and interview goals.</p>
+                </div>
+
+                <div class="toolkit-card">
+                    <span class="toolkit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M4 20V10M11 20V4M18 20v-7" stroke="#8DA8FF" stroke-width="1.7" stroke-linecap="round"/>
+                            <path d="M3 20h18" stroke="#8DA8FF" stroke-width="1.7" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <h3>Performance Insights</h3>
+                    <p>Understand your strengths, identify weak areas, and receive actionable AI-powered feedback.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="insight-wrap">
+            <div class="insight-panel">
+                <div>
+                    <p class="insight-header">✦ AI Insight</p>
+                    <p class="insight-text">Your preparation workspace is ready. Start with a mock interview to understand your current performance and identify areas for improvement.</p>
+                </div>
+                <a href="/onboarding" class="insight-link">View insights →</a>
+            </div>
+        </section>
+
+        <footer>
+            <span class="footer-brand">AI Placement Assistant</span>
+            <span class="footer-tagline">Intelligent preparation. Better interviews.</span>
+        </footer>
+    </div>
+
+    <script>
+        // Cosmetic only: derive the avatar initial from the existing {{ email }} value.
+        // Does not touch auth, session, or routing.
+        (function () {
+            var emailEl = document.getElementById('userEmailNav');
+            var avatarEl = document.getElementById('userAvatar');
+            if (emailEl && avatarEl) {
+                var email = emailEl.textContent.trim();
+                if (email.length > 0) {
+                    avatarEl.textContent = email.charAt(0).toUpperCase();
+                }
+            }
+        })();
+    </script>
+</body>
+</html>
