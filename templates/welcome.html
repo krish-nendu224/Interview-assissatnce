@@ -1,91 +1,3 @@
-<!-- <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome | AI Placement Assistant</title>
-    <style>
-        :root {
-            --bg-color: #0f172a;
-            --card-bg: #1e293b;
-            --accent-blue: #38bdf8;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-
-        .welcome-card {
-            background-color: var(--card-bg);
-            border: 1px solid #334155;
-            padding: 3rem;
-            border-radius: 16px;
-            text-align: center;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
-            max-width: 500px;
-            width: 90%;
-        }
-
-        h1 {
-            font-size: 2.5rem;
-            margin-bottom: 0.5rem;
-            background: linear-gradient(to right, #38bdf8, #818cf8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .user-email {
-            color: var(--accent-blue);
-            font-weight: 600;
-        }
-
-        p {
-            color: var(--text-muted);
-            font-size: 1.1rem;
-            line-height: 1.6;
-            margin-bottom: 2rem;
-        }
-
-        .btn-launch {
-            background-color: var(--accent-blue);
-            color: #0f172a;
-            border: none;
-            padding: 0.8rem 2rem;
-            font-size: 1rem;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: transform 0.2s, background-color 0.2s;
-            text-decoration: none;
-            display: inline-block;
-        }
-
-        .btn-launch:hover {
-            background-color: #7dd3fc;
-            transform: translateY(-2px);
-        }
-    </style>
-</head>
-<body>
-
-    <div class="welcome-card">
-        <h1>WELCOME!</h1>
-        <p>Logged in securely as:<br><span class="user-email">{{ email }}</span></p>
-        <p>Your cloud-connected AI environment is fully loaded and primed for practice.</p>
-        <a href="/onboarding" class="btn-launch">Launch Placement Suite</a>
-    </div>
-
-</body>
-</html> -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -180,24 +92,38 @@
         }
 
         .brand-mark {
-            width: 34px;
-            height: 34px;
+            width: 48px;
+            height: 48px;
             border-radius: 9px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, var(--blue), var(--indigo));
-            box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 6px 16px -6px rgba(79,124,255,0.55);
             flex-shrink: 0;
+            object-fit: contain;
         }
 
-        .brand-mark svg { width: 18px; height: 18px; }
+        .brand-text-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+        }
 
         .brand-name {
-            font-weight: 600;
-            font-size: 1.02rem;
+            font-weight: 700;
+            font-size: 1.1rem;
             letter-spacing: -0.01em;
             color: var(--text-1);
+            line-height: 1;
+        }
+
+        .brand-name span {
+            color: var(--cyan);
+        }
+
+        .brand-subtitle {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: var(--text-3);
+            text-transform: uppercase;
         }
 
         .user-chip {
@@ -208,6 +134,128 @@
             border: 1px solid var(--border-soft);
             border-radius: 999px;
             background: rgba(255,255,255,0.015);
+        }
+
+        /* ===== Navbar actions wrapper (Contact Us + user chip) ===== */
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .contact-wrap {
+            position: relative;
+        }
+
+        .btn-contact {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.5rem 0.95rem;
+            border-radius: 999px;
+            border: 1px solid var(--border-soft);
+            background: rgba(255,255,255,0.015);
+            color: var(--text-2);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+        }
+
+        .btn-contact:hover,
+        .btn-contact.open {
+            border-color: rgba(79, 124, 255, 0.4);
+            color: var(--text-1);
+            background: rgba(79, 124, 255, 0.08);
+        }
+
+        .btn-contact svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
+        .btn-contact .chevron {
+            transition: transform 0.18s ease;
+        }
+
+        .btn-contact.open .chevron {
+            transform: rotate(180deg);
+        }
+
+        .contact-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            min-width: 260px;
+            background: var(--surface-2);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--radius-sm);
+            padding: 1rem 1.05rem;
+            box-shadow: 0 18px 40px -14px rgba(0,0,0,0.6);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px);
+            transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+            z-index: 20;
+        }
+
+        .contact-dropdown.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .contact-dropdown-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-3);
+            margin: 0 0 0.55rem;
+        }
+
+        .contact-email-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.55rem 0.7rem;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+        }
+
+        .contact-email-link {
+            font-size: 0.86rem;
+            font-weight: 500;
+            color: #9DB6FF;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .contact-email-link:hover {
+            text-decoration: underline;
+        }
+
+        .contact-copy-btn {
+            flex-shrink: 0;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-2);
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.3rem 0.55rem;
+            cursor: pointer;
+            transition: border-color 0.18s ease, color 0.18s ease;
+        }
+
+        .contact-copy-btn:hover {
+            border-color: rgba(124, 111, 255, 0.5);
+            color: var(--text-1);
         }
 
         .avatar {
@@ -597,18 +645,38 @@
     <div class="page">
         <nav class="navbar">
             <div class="brand">
-                <span class="brand-mark">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 2.5L13.9 8.8L20.2 10.7L13.9 12.6L12 18.9L10.1 12.6L3.8 10.7L10.1 8.8L12 2.5Z" fill="#F8FAFC"/>
-                        <circle cx="18.5" cy="18.5" r="2" fill="#F8FAFC"/>
-                    </svg>
-                </span>
-                <span class="brand-name">AI Placement Assistant</span>
+                <img src="{{ url_for('static', filename='crackit_logo.svg') }}" alt="CrackIt Logo" class="brand-mark">
+                <div class="brand-text-group">
+                    <span class="brand-name">crack<span>it</span></span>
+                    <span class="brand-subtitle">INTERVIEW PLACEMENT ASSISTANT</span>
+                </div>
             </div>
 
-            <div class="user-chip">
-                <span class="avatar" id="userAvatar">U</span>
-                <span class="user-email-nav" id="userEmailNav">{{ email }}</span>
+            <div class="navbar-actions">
+                <div class="contact-wrap">
+                    <button type="button" class="btn-contact" id="contactBtn" onclick="toggleContactDropdown(event)">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                            <path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                        </svg>
+                        Contact Us
+                        <svg class="chevron" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <div class="contact-dropdown" id="contactDropdown">
+                        <p class="contact-dropdown-label">Get in touch</p>
+                        <div class="contact-email-row">
+                            <a href="mailto:crackit.ai.interview@gmail.com" class="contact-email-link" id="contactEmailLink">crackit.ai.interview@gmail.com</a>
+                            <button type="button" class="contact-copy-btn" id="contactCopyBtn" onclick="copyContactEmail(event)">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="user-chip">
+                    <span class="avatar" id="userAvatar">U</span>
+                    <span class="user-email-nav" id="userEmailNav">{{ email }}</span>
+                </div>
             </div>
         </nav>
 
@@ -617,7 +685,7 @@
                 <span class="status-badge"><span class="status-dot"></span> AI Environment Ready</span>
 
                 <h1>
-                    Welcome back.
+                    Welcome.
                     <span class="accent-line">Let's get you interview-ready.</span>
                 </h1>
 
@@ -736,6 +804,36 @@
                 }
             }
         })();
+
+        // ==========================================
+        // 📩 CONTACT US DROPDOWN
+        // ==========================================
+        function toggleContactDropdown(event) {
+            event.stopPropagation();
+            document.getElementById('contactBtn').classList.toggle('open');
+            document.getElementById('contactDropdown').classList.toggle('open');
+        }
+
+        document.addEventListener('click', function (event) {
+            const wrap = document.querySelector('.contact-wrap');
+            if (wrap && !wrap.contains(event.target)) {
+                document.getElementById('contactBtn').classList.remove('open');
+                document.getElementById('contactDropdown').classList.remove('open');
+            }
+        });
+
+        function copyContactEmail(event) {
+            event.stopPropagation();
+            const email = document.getElementById('contactEmailLink').textContent.trim();
+            const btn = document.getElementById('contactCopyBtn');
+            navigator.clipboard.writeText(email).then(function () {
+                const original = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(function () { btn.textContent = original; }, 1500);
+            }).catch(function () {
+                console.error('Could not copy email to clipboard.');
+            });
+        }
     </script>
 </body>
 </html>

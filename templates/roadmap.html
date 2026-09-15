@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Roadmap & Recommendations | CrackIt AI</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<style>
+  :root {
+      --bg-dark: #0a0e17;
+      --panel-alt: #0d1320;
+      --card-border: #1e2637;
+      --accent-blue: #3b82f6;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-light: #f8fafc;
+      --text-muted: #8892a6;
+  }
+  * { box-sizing: border-box; }
+  body {
+      background: var(--bg-dark);
+      color: var(--text-light);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      margin: 0;
+      padding: 2rem 1.25rem 3rem;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  h2 { margin-bottom: 0.2rem; }
+  .subtitle { color: var(--text-muted); margin-bottom: 2rem; font-size: 0.92rem; }
+  h3.section-title { font-size: 1.05rem; margin: 2rem 0 1rem; color: var(--accent-blue); }
+  .roadmap-step {
+      background: var(--panel-alt);
+      border: 1px solid var(--card-border);
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 0.7rem;
+      font-size: 0.92rem;
+      line-height: 1.5;
+  }
+  .topic-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1rem;
+  }
+  .topic-header { display:flex; justify-content: space-between; align-items:center; margin-bottom: 0.5rem; gap: 0.5rem; }
+  .topic-header .name { font-weight: 700; }
+  .badge-status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      white-space: nowrap;
+  }
+  .badge-weak { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid rgba(239,68,68,0.35); }
+  .badge-improve { background: rgba(245,158,11,0.15); color: var(--warning); border: 1px solid rgba(245,158,11,0.35); }
+  .tip { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.8rem; }
+  .video-card {
+      display: flex;
+      gap: 0.9rem;
+      background: var(--bg-dark);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 0.6rem;
+      text-decoration: none;
+      color: var(--text-light);
+      align-items: center;
+  }
+  .video-card:hover { border-color: var(--accent-blue); }
+  .video-card img { width: 100px; border-radius: 6px; flex-shrink: 0; }
+  .video-card .video-title { font-size: 0.87rem; font-weight: 600; line-height: 1.4; }
+  .video-card .video-cta { font-size: 0.76rem; color: var(--accent-blue); margin-top: 0.2rem; }
+  .no-video { color: var(--text-muted); font-size: 0.82rem; font-style: italic; }
+  .empty-state { text-align:center; color: var(--text-muted); padding: 3rem 1rem; }
+  .back-link { display:inline-block; margin-bottom: 1.5rem; color: var(--accent-blue); text-decoration:none; font-size: 0.88rem; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/practice-dashboard" class="back-link" onclick="return closeRoadmapTab();"><i class="fa-solid fa-arrow-left"></i> Back to dashboard</a>
+  <h2>Your Roadmap & Recommendations</h2>
+  <p class="subtitle">Focused study steps and video resources based on your latest interview evaluation.</p>
+
+  <h3 class="section-title"><i class="fa-solid fa-map-location-dot"></i> Roadmap</h3>
+  {% if roadmap and roadmap|length > 0 %}
+      {% for step in roadmap %}
+      <div class="roadmap-step">{{ step }}</div>
+      {% endfor %}
+  {% else %}
+      <div class="empty-state">No roadmap yet — complete a mock interview to generate one.</div>
+  {% endif %}
+
+  <h3 class="section-title"><i class="fa-solid fa-book-open"></i> Topics to Strengthen</h3>
+  {% set ns = namespace(has_weak=false) %}
+  {% for t in topics %}
+      {% if t.status and ('weak' in t.status|lower or 'improvement' in t.status|lower) %}
+          {% set ns.has_weak = true %}
+          <div class="topic-card">
+              <div class="topic-header">
+                  <span class="name">{{ t.topic }}</span>
+                  <span class="badge-status {{ 'badge-weak' if 'weak' in t.status|lower else 'badge-improve' }}">{{ t.status }}</span>
+              </div>
+              <div class="tip">{{ t.improvement_tip }}</div>
+              {% if t.youtube_recommendation %}
+              <a class="video-card" href="{{ t.youtube_recommendation.video_url }}" target="_blank" rel="noopener">
+                  {% if t.youtube_recommendation.thumbnail %}
+                  <img src="{{ t.youtube_recommendation.thumbnail }}" alt="video thumbnail">
+                  {% endif %}
+                  <div>
+                      <div class="video-title">{{ t.youtube_recommendation.title }}</div>
+                      <div class="video-cta"><i class="fa-brands fa-youtube"></i> Watch on YouTube</div>
+                  </div>
+              </a>
+              {% else %}
+              <div class="no-video">No video recommendation available for this topic yet.</div>
+              {% endif %}
+          </div>
+      {% endif %}
+  {% endfor %}
+  {% if not ns.has_weak %}
+  <div class="empty-state">No weak areas flagged — nice work! Keep practicing to maintain your strengths.</div>
+  {% endif %}
+</div>
+
+<script>
+  // This page is opened in a new tab from the feedback/report screen (which is
+  // rendered client-side and has no dedicated URL of its own). Navigating to
+  // /practice-dashboard here would reload that route fresh and land on the
+  // initial interview screen instead of returning to the feedback screen.
+  // Closing this tab instead returns the user to the original tab, where the
+  // feedback screen is still sitting there untouched.
+  function closeRoadmapTab() {
+      window.close();
+      // Fallback: some browsers refuse to close a tab that wasn't opened via
+      // script (e.g. user opened this in a new tab manually). In that case,
+      // window.close() silently no-ops, so fall back to a normal navigation
+      // after a short delay so the button doesn't feel dead.
+      setTimeout(function () {
+          window.location.href = '/practice-dashboard';
+      }, 150);
+      return false;
+  }
+</script>
+</body>
+</html>

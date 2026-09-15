@@ -60,21 +60,42 @@
         .brand {
             display: flex;
             align-items: center;
-            gap: 0.65rem;
+            gap: 0.85rem;
         }
 
         .brand-mark {
-            width: 30px;
-            height: 30px;
+            width: 60px;
+            height: 60px;
             flex-shrink: 0;
+            object-fit: contain;
+        }
+
+        .brand-text-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
         }
 
         .brand-name {
             font-family: 'Manrope', sans-serif;
-            font-size: 0.95rem;
-            font-weight: 700;
-            letter-spacing: 0.01em;
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
             color: var(--text);
+            line-height: 1;
+        }
+
+        .brand-name span {
+            color: var(--accent-2);
+        }
+
+        .brand-subtitle {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: var(--text-muted);
+            text-transform: uppercase;
         }
 
         .left-copy h1 {
@@ -438,24 +459,16 @@
         
         <div class="left-panel">
             <div class="brand">
-                <svg class="brand-mark" viewBox="0 0 32 32" fill="none">
-                    <circle cx="16" cy="6" r="2.6" fill="#22D3EE"/>
-                    <circle cx="7" cy="22" r="2.6" fill="#6366F1"/>
-                    <circle cx="25" cy="22" r="2.6" fill="#6366F1"/>
-                    <path d="M16 8.5L8 20M16 8.5L24 20M9 22H23" stroke="url(#brandGrad)" stroke-width="1.4" stroke-linecap="round"/>
-                    <defs>
-                        <linearGradient id="brandGrad" x1="7" y1="6" x2="25" y2="22" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#22D3EE"/>
-                            <stop offset="1" stop-color="#6366F1"/>
-                        </linearGradient>
-                    </defs>
-                </svg>
-                <span class="brand-name">AI Placement Assistant</span>
+                <img src="{{ url_for('static', filename='crackit_logo.svg') }}" alt="CrackIt Logo" class="brand-mark">
+                <div class="brand-text-group">
+                    <span class="brand-name">crack<span>it</span></span>
+                    <span class="brand-subtitle">INTERVIEW PLACEMENT ASSISTANT</span>
+                </div>
             </div>
 
             <div class="left-copy">
                 <h1>Build your personalized interview experience.</h1>
-                <p>Tell us what you're preparing for. We'll use your profile to tailor questions, mock interviews, and performance feedback to your goals.</p>
+                <!-- <p>Tell us what you're preparing for. We'll use your profile to tailor questions, mock interviews, and performance feedback to your goals.</p> -->
             </div>
 
             <div class="ai-visual" aria-hidden="true">
@@ -632,4 +645,4 @@
         }
     </script>
 </body>
-</html> 
+</html>

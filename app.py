@@ -1,4 +1,3 @@
-
 # import os
 # import json
 # from dotenv import load_dotenv
@@ -20,6 +19,7 @@
 # from email.mime.text import MIMEText
 # from apscheduler.schedulers.background import BackgroundScheduler
 # from datetime import datetime
+# from json_repair import repair_json
 
 # load_dotenv()
 
@@ -52,8 +52,7 @@
 # # ==========================================
 # # 🔁 MODEL FALLBACK HELPER
 # # ==========================================
-# MODEL_FALLBACKS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-
+# MODEL_FALLBACKS = ["gemini-3.8-flash", "gemini-3.1-flash-lite", "gemini-3-flash"]
 # def generate_with_fallback(contents):
 #     last_error = None
 #     for model_name in MODEL_FALLBACKS:
@@ -97,34 +96,30 @@
 
 #     ai_response = generate_with_fallback(mcq_prompt)
 #     clean_json_str = ai_response.text.replace("```json", "").replace("```", "").strip()
-#     questions = json.loads(clean_json_str)
+#     try:
+#         questions = json.loads(clean_json_str)
+#     except json.JSONDecodeError:
+#         questions = repair_json(clean_json_str, return_objects=True)
 #     return questions
 
 
 # def send_daily_mcq_email(recipient_email, user_document_slug, role, questions):
-#     """Builds and sends one daily MCQ email with clickable answer links."""
+#     """Builds and sends one daily MCQ email linking to a single interactive quiz page."""
 
-#     question_blocks = ""
-#     for i, q in enumerate(questions):
-#         options_html = ""
-#         for opt_key, opt_text in q["options"].items():
-#             answer_link = f"{APP_BASE_URL}/mcq-answer?uid={user_document_slug}&qidx={i}&choice={opt_key}"
-#             options_html += f'<p style="margin:4px 0;"><a href="{answer_link}" style="text-decoration:none; color:#1a73e8;">{opt_key}. {opt_text}</a></p>'
-
-#         question_blocks += f"""
-#         <div style="margin-bottom:20px; padding:12px; border:1px solid #ddd; border-radius:8px;">
-#             <p style="font-weight:bold;">Q{i+1}. {q['question']}</p>
-#             {options_html}
-#         </div>
-#         """
+#     quiz_link = f"{APP_BASE_URL}/quiz/{user_document_slug}"
 
 #     html_body = f"""
 #     <html>
 #     <body style="font-family: Arial, sans-serif; color:#1b1e1c;">
 #         <h2>Your Daily Practice Questions</h2>
 #         <p>Topic focus: <strong>{role}</strong></p>
-#         {question_blocks}
-#         <p style="font-size:12px; color:#888;">Click an answer above to record your response.</p>
+#         <p>You have {len(questions)} new questions ready for today.</p>
+#         <p style="margin-top:24px;">
+#             <a href="{quiz_link}" style="background:#1a73e8; color:#fff; padding:12px 24px; border-radius:8px; text-decoration:none; font-weight:bold;">
+#                 Take Today's Quiz
+#             </a>
+#         </p>
+#         <p style="font-size:12px; color:#888;">This link opens all your questions on one page — works on any device.</p>
 #     </body>
 #     </html>
 #     """
@@ -214,6 +209,7 @@
 # def scheduled_mcq_check():
 #     """Runs every minute; only actually sends if current time matches a defined slot."""
 #     current_time = datetime.now().strftime("%H:%M")
+#     print(f"⏰ Scheduler check at {current_time}")
 #     if current_time in MCQ_TIME_SLOTS:
 #         run_daily_mcq_job_for_time(current_time)
 
@@ -468,17 +464,28 @@
 #             ai_response = generate_with_fallback(evaluation_prompt)
 
 #             clean_json_str = ai_response.text.replace("```json", "").replace("```", "").strip()
-#             report_data = json.loads(clean_json_str)
+#             try:
+#                 report_data = json.loads(clean_json_str)
+#             except json.JSONDecodeError:
+#                 report_data = repair_json(clean_json_str, return_objects=True)
 
 #             db.collection("users").document(user_document_slug).update({
-#                 "topic_breakdown": report_data["topic_evaluation"],
-#                 "learning_roadmap": report_data["roadmap"],
+#                 "topic_breakdown": report_data.get("topic_evaluation", []),
+#                 "learning_roadmap": report_data.get("roadmap", []),
 #                 "communication": {
-#                     "score": report_data["communication_score"],
-#                     "feedback": report_data["communication_feedback"]
+#                     "score": report_data.get("communication_score", 0),
+#                     "feedback": report_data.get("communication_feedback", "")
 #                 },
 #                 "interview_history": [],
 #                 "question_count": 0
+#             })
+
+#             db.collection("users").document(user_document_slug).update({
+#                 "session_history": firestore.ArrayUnion([{
+#                     "date": datetime.now().strftime("%Y-%m-%d %H:%M"),
+#                     "communication_score": report_data.get("communication_score", 0),
+#                     "topic_breakdown": report_data.get("topic_evaluation", [])
+#                 }])
 #             })
 
 #             report_data["daily_mcq_enabled"] = db.collection("users").document(user_document_slug).get().to_dict().get("daily_mcq_enabled", False)
@@ -608,17 +615,28 @@
 #         ai_response = generate_with_fallback(evaluation_prompt)
 
 #         clean_json_str = ai_response.text.replace("```json", "").replace("```", "").strip()
-#         report_data = json.loads(clean_json_str)
+#         try:
+#             report_data = json.loads(clean_json_str)
+#         except json.JSONDecodeError:
+#             report_data = repair_json(clean_json_str, return_objects=True)
 
 #         db.collection("users").document(user_document_slug).update({
-#             "topic_breakdown": report_data["topic_evaluation"],
-#             "learning_roadmap": report_data["roadmap"],
+#             "topic_breakdown": report_data.get("topic_evaluation", []),
+#             "learning_roadmap": report_data.get("roadmap", []),
 #             "communication": {
-#                 "score": report_data["communication_score"],
-#                 "feedback": report_data["communication_feedback"]
+#                 "score": report_data.get("communication_score", 0),
+#                 "feedback": report_data.get("communication_feedback", "")
 #             },
 #             "interview_history": [],
 #             "question_count": 0
+#         })
+
+#         db.collection("users").document(user_document_slug).update({
+#             "session_history": firestore.ArrayUnion([{
+#                 "date": datetime.now().strftime("%Y-%m-%d %H:%M"),
+#                 "communication_score": report_data.get("communication_score", 0),
+#                 "topic_breakdown": report_data.get("topic_evaluation", [])
+#             }])
 #         })
 
 #         report_data["daily_mcq_enabled"] = db.collection("users").document(user_document_slug).get().to_dict().get("daily_mcq_enabled", False)
@@ -648,7 +666,7 @@
 # # ==========================================
 # # 📧 DAILY MCQ: TOGGLE ON/OFF + TIME PREFERENCE
 # # ==========================================
-# MCQ_TIME_SLOTS = ["08:00", "12:00", "18:00", "21:00"]  # 24-hr format: 8 AM, 12 PM, 6 PM, 9 PM
+# MCQ_TIME_SLOTS = ["08:00", "13:00", "13:10", "18:00", "20:45"]  # 24-hr format: 8 AM, 12 PM, 6 PM, 9 PM
 # MCQ_QUESTIONS_PER_EMAIL = 7
 
 # @app.route('/toggle-daily-mcq', methods=['POST'])
@@ -702,22 +720,35 @@
 
 
 # # ==========================================
-# # 📧 DAILY MCQ: CAPTURE ANSWER CLICKS
+# # 📧 DAILY MCQ: INTERACTIVE QUIZ PAGE (single page, all questions, no per-click navigation)
 # # ==========================================
-# @app.route('/mcq-answer')
-# def mcq_answer():
-#     uid = request.args.get('uid')
-#     qidx = request.args.get('qidx')
-#     choice = request.args.get('choice')
+# @app.route('/quiz/<uid>')
+# def quiz_page(uid):
+#     """Renders all of today's MCQ questions on a single page — works cross-device since it
+#     only depends on the uid in the URL, not on session/cookies."""
+#     user_doc = db.collection("users").document(uid).get()
+#     user_data = user_doc.to_dict() or {}
+#     last_batch = user_data.get("last_mcq_batch", [])
+#     role = user_data.get("targetRole", "Software Developer")
+#     return render_template('quiz.html', uid=uid, questions=last_batch, role=role)
 
+
+# @app.route('/api/mcq-answer', methods=['POST'])
+# def api_mcq_answer():
+#     """Called via AJAX from the quiz page when an option is clicked. Returns JSON so the
+#     page can color the button instantly instead of navigating to a new page."""
 #     try:
-#         qidx = int(qidx)
+#         data = request.get_json()
+#         uid = data.get('uid')
+#         qidx = int(data.get('qidx'))
+#         choice = data.get('choice')
+
 #         user_doc = db.collection("users").document(uid).get()
 #         user_data = user_doc.to_dict() or {}
 #         last_batch = user_data.get("last_mcq_batch", [])
 
 #         if qidx >= len(last_batch):
-#             return "<h2>This question is no longer available.</h2>"
+#             return jsonify({"status": "error", "message": "Question not found."}), 400
 
 #         question_data = last_batch[qidx]
 #         correct = question_data.get("correct_answer")
@@ -732,23 +763,60 @@
 #         }
 #         db.collection("users").document(uid).collection("mcq_responses").add(response_record)
 
-#         result_text = "✅ Correct!" if is_correct else f"❌ Not quite — the correct answer was {correct}."
-#         return f"""
-#         <html><body style="font-family:Arial; text-align:center; padding:50px;">
-#             <h2>{result_text}</h2>
-#             <p>Your response has been recorded.</p>
-#         </body></html>
-#         """
+#         return jsonify({"status": "success", "was_correct": is_correct, "correct_answer": correct})
 #     except Exception as e:
-#         return f"<h2>Something went wrong: {str(e)}</h2>"
+#         print(f"MCQ ANSWER API ERROR: {str(e)}")
+#         return jsonify({"status": "error", "message": str(e)}), 500
+
+
+# # ==========================================
+# # 📊 COMBINED PROGRESS: INTERVIEW + MCQ
+# # ==========================================
+# @app.route('/progress')
+# def get_progress():
+#     if 'user_id' not in session:
+#         return jsonify({"status": "error", "message": "Not logged in."}), 401
+#     try:
+#         user_email = session.get('email')
+#         user_document_slug = get_doc_slug(user_email)
+#         user_doc = db.collection("users").document(user_document_slug).get()
+#         user_data = user_doc.to_dict() or {}
+
+#         session_history = user_data.get("session_history", [])
+
+#         mcq_docs = db.collection("users").document(user_document_slug).collection("mcq_responses").stream()
+#         mcq_list = [d.to_dict() for d in mcq_docs]
+#         total_mcq = len(mcq_list)
+#         correct_mcq = len([m for m in mcq_list if m.get("was_correct")])
+#         mcq_accuracy = round((correct_mcq / total_mcq) * 100, 1) if total_mcq > 0 else 0
+
+#         avg_communication = 0
+#         if session_history:
+#             avg_communication = round(
+#                 sum(s.get("communication_score", 0) for s in session_history) / len(session_history), 1
+#             )
+
+#         return jsonify({
+#             "status": "success",
+#             "interview_sessions_count": len(session_history),
+#             "avg_communication_score": avg_communication,
+#             "session_history": session_history,
+#             "mcq_total": total_mcq,
+#             "mcq_correct": correct_mcq,
+#             "mcq_accuracy": mcq_accuracy
+#         })
+#     except Exception as e:
+#         return jsonify({"status": "error", "message": str(e)}), 500
 
 
 # # ==========================================
 # # ⏰ START THE BACKGROUND SCHEDULER
 # # ==========================================
-# scheduler = BackgroundScheduler()
-# scheduler.add_job(scheduled_mcq_check, 'cron', minute='*')  # checks every minute
-# scheduler.start()
+# if os.environ.get('WERKZEUG_RUN_MAIN') == 'true' or not app.debug:
+#     scheduler = BackgroundScheduler()
+#     scheduler.add_job(scheduled_mcq_check, 'cron', minute='*', misfire_grace_time=120, coalesce=True)  # checks every minute, tolerant of slight delays
+#     scheduler.start()
+#     print("⏰ Scheduler started")
 
 
 # @app.route('/logout', methods=['POST'])
@@ -757,13 +825,13 @@
 #     return jsonify({"status": "success", "message": "Logged out."}), 200
 
 # if __name__ == '__main__':
-#     app.run(debug=True, port=5000)
-
-
+#     app.run(debug=True, port=5000, use_reloader=False)
 
 
 import os
 import json
+import requests
+from collections import defaultdict
 from dotenv import load_dotenv
 from flask import Flask, render_template, request, jsonify, session, redirect, url_for
 import firebase_admin
@@ -803,6 +871,60 @@ MAIL_APP_PASSWORD = os.environ.get("MAIL_APP_PASSWORD")
 APP_BASE_URL = os.environ.get("APP_BASE_URL", "http://localhost:5000")  # change when deployed
 
 # ==========================================
+# 🎥 YOUTUBE DATA API (weak-topic recommendations)
+# ==========================================
+YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY")
+
+
+def get_youtube_recommendation(topic):
+    """Fetches a single top YouTube video recommendation for the given topic.
+    Returns None (and never raises) if the key is missing or the request fails,
+    so this never breaks the report-generation flow."""
+    if not YOUTUBE_API_KEY or not topic:
+        return None
+    try:
+        params = {
+            "part": "snippet",
+            "q": f"{topic} tutorial",
+            "type": "video",
+            "maxResults": 1,
+            "safeSearch": "strict",
+            "key": YOUTUBE_API_KEY
+        }
+        resp = requests.get("https://www.googleapis.com/youtube/v3/search", params=params, timeout=8)
+        data = resp.json()
+        items = data.get("items", [])
+        if not items:
+            return None
+        video = items[0]
+        video_id = video.get("id", {}).get("videoId")
+        if not video_id:
+            return None
+        snippet = video.get("snippet", {})
+        return {
+            "title": snippet.get("title", "Recommended video"),
+            "video_id": video_id,
+            "video_url": f"https://www.youtube.com/watch?v={video_id}",
+            "thumbnail": snippet.get("thumbnails", {}).get("medium", {}).get("url", "")
+        }
+    except Exception as e:
+        print(f"⚠️ YouTube recommendation fetch failed for '{topic}': {str(e)}")
+        return None
+
+
+def attach_youtube_recommendations(topic_evaluation):
+    """Adds a `youtube_recommendation` field to each weak / needs-improvement topic
+    in the topic_evaluation list. Leaves 'Strong' topics untouched."""
+    for topic_item in topic_evaluation:
+        status = (topic_item.get("status") or "").lower()
+        if "weak" in status or "improvement" in status:
+            rec = get_youtube_recommendation(topic_item.get("topic", ""))
+            if rec:
+                topic_item["youtube_recommendation"] = rec
+    return topic_evaluation
+
+
+# ==========================================
 # 🎙️ SPEECH-TO-TEXT MODEL (fine-tuned Whisper)
 # ==========================================
 MODEL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models", "stt_model")
@@ -816,8 +938,7 @@ stt_model.to(stt_device)
 # ==========================================
 # 🔁 MODEL FALLBACK HELPER
 # ==========================================
-MODEL_FALLBACKS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-pro"]
-
+MODEL_FALLBACKS = ["gemini-3.8-flash", "gemini-3.1-flash-lite", "gemini-3-flash"]
 def generate_with_fallback(contents):
     last_error = None
     for model_name in MODEL_FALLBACKS:
@@ -869,29 +990,22 @@ def generate_mcq_batch(role, count=3):
 
 
 def send_daily_mcq_email(recipient_email, user_document_slug, role, questions):
-    """Builds and sends one daily MCQ email with clickable answer links."""
+    """Builds and sends one daily MCQ email linking to a single interactive quiz page."""
 
-    question_blocks = ""
-    for i, q in enumerate(questions):
-        options_html = ""
-        for opt_key, opt_text in q["options"].items():
-            answer_link = f"{APP_BASE_URL}/mcq-answer?uid={user_document_slug}&qidx={i}&choice={opt_key}"
-            options_html += f'<p style="margin:4px 0;"><a href="{answer_link}" style="text-decoration:none; color:#1a73e8;">{opt_key}. {opt_text}</a></p>'
-
-        question_blocks += f"""
-        <div style="margin-bottom:20px; padding:12px; border:1px solid #ddd; border-radius:8px;">
-            <p style="font-weight:bold;">Q{i+1}. {q['question']}</p>
-            {options_html}
-        </div>
-        """
+    quiz_link = f"{APP_BASE_URL}/quiz/{user_document_slug}"
 
     html_body = f"""
     <html>
     <body style="font-family: Arial, sans-serif; color:#1b1e1c;">
         <h2>Your Daily Practice Questions</h2>
         <p>Topic focus: <strong>{role}</strong></p>
-        {question_blocks}
-        <p style="font-size:12px; color:#888;">Click an answer above to record your response.</p>
+        <p>You have {len(questions)} new questions ready for today.</p>
+        <p style="margin-top:24px;">
+            <a href="{quiz_link}" style="background:#1a73e8; color:#fff; padding:12px 24px; border-radius:8px; text-decoration:none; font-weight:bold;">
+                Take Today's Quiz
+            </a>
+        </p>
+        <p style="font-size:12px; color:#888;">This link opens all your questions on one page — works on any device.</p>
     </body>
     </html>
     """
@@ -1241,6 +1355,9 @@ def process_chat_reply():
             except json.JSONDecodeError:
                 report_data = repair_json(clean_json_str, return_objects=True)
 
+            # 🎥 Attach YouTube recommendations to weak/needs-improvement topics
+            report_data["topic_evaluation"] = attach_youtube_recommendations(report_data.get("topic_evaluation", []))
+
             db.collection("users").document(user_document_slug).update({
                 "topic_breakdown": report_data.get("topic_evaluation", []),
                 "learning_roadmap": report_data.get("roadmap", []),
@@ -1392,6 +1509,9 @@ def finish_interview_early():
         except json.JSONDecodeError:
             report_data = repair_json(clean_json_str, return_objects=True)
 
+        # 🎥 Attach YouTube recommendations to weak/needs-improvement topics
+        report_data["topic_evaluation"] = attach_youtube_recommendations(report_data.get("topic_evaluation", []))
+
         db.collection("users").document(user_document_slug).update({
             "topic_breakdown": report_data.get("topic_evaluation", []),
             "learning_roadmap": report_data.get("roadmap", []),
@@ -1438,7 +1558,7 @@ def test_send_daily_mcq():
 # ==========================================
 # 📧 DAILY MCQ: TOGGLE ON/OFF + TIME PREFERENCE
 # ==========================================
-MCQ_TIME_SLOTS = ["08:00", "12:00", "15:10", "18:00", "21:00", "22:05"]  # 24-hr format: 8 AM, 12 PM, 6 PM, 9 PM
+MCQ_TIME_SLOTS = ["08:00", "10:30", "13:00", "18:00", "20:00", "20:48"]  # 24-hr format: 8 AM, 12 PM, 6 PM, 9 PM
 MCQ_QUESTIONS_PER_EMAIL = 7
 
 @app.route('/toggle-daily-mcq', methods=['POST'])
@@ -1492,26 +1612,38 @@ def mcq_time_slots():
 
 
 # ==========================================
-# 📧 DAILY MCQ: CAPTURE ANSWER CLICKS
+# 📧 DAILY MCQ: INTERACTIVE QUIZ PAGE (single page, all questions, no per-click navigation)
 # ==========================================
-@app.route('/mcq-answer')
-def mcq_answer():
-    uid = request.args.get('uid')
-    qidx = request.args.get('qidx')
-    choice = request.args.get('choice')
+@app.route('/quiz/<uid>')
+def quiz_page(uid):
+    """Renders all of today's MCQ questions on a single page — works cross-device since it
+    only depends on the uid in the URL, not on session/cookies."""
+    user_doc = db.collection("users").document(uid).get()
+    user_data = user_doc.to_dict() or {}
+    last_batch = user_data.get("last_mcq_batch", [])
+    role = user_data.get("targetRole", "Software Developer")
+    return render_template('quiz.html', uid=uid, questions=last_batch, role=role)
 
+
+@app.route('/api/mcq-answer', methods=['POST'])
+def api_mcq_answer():
+    """Called via AJAX from the quiz page when an option is clicked. Returns JSON so the
+    page can color the button instantly instead of navigating to a new page."""
     try:
-        qidx = int(qidx)
+        data = request.get_json()
+        uid = data.get('uid')
+        qidx = int(data.get('qidx'))
+        choice = data.get('choice')
+
         user_doc = db.collection("users").document(uid).get()
         user_data = user_doc.to_dict() or {}
         last_batch = user_data.get("last_mcq_batch", [])
 
         if qidx >= len(last_batch):
-            return "<h2>This question is no longer available.</h2>"
+            return jsonify({"status": "error", "message": "Question not found."}), 400
 
         question_data = last_batch[qidx]
         correct = question_data.get("correct_answer")
-        options = question_data.get("options", {})
         is_correct = (choice == correct)
 
         response_record = {
@@ -1523,42 +1655,31 @@ def mcq_answer():
         }
         db.collection("users").document(uid).collection("mcq_responses").add(response_record)
 
-        # Build color-coded option rows: selected+correct=green, selected+wrong=red,
-        # correct-but-not-selected=green outline, everything else neutral
-        option_rows = ""
-        for opt_key, opt_text in options.items():
-            if opt_key == choice and is_correct:
-                bg, border, icon = "#e8f9ee", "#34d399", "✅"
-            elif opt_key == choice and not is_correct:
-                bg, border, icon = "#fdecec", "#f87171", "❌"
-            elif opt_key == correct:
-                bg, border, icon = "#e8f9ee", "#34d399", "✅"
-            else:
-                bg, border, icon = "#f5f5f5", "#ddd", ""
-
-            option_rows += f"""
-            <div style="background:{bg}; border:2px solid {border}; border-radius:10px;
-                        padding:12px 16px; margin-bottom:10px; text-align:left;
-                        display:flex; align-items:center; gap:10px;">
-                <span style="font-size:18px;">{icon}</span>
-                <span><strong>{opt_key}.</strong> {opt_text}</span>
-            </div>
-            """
-
-        result_heading = "✅ Correct!" if is_correct else "❌ Not quite"
-
-        return f"""
-        <html>
-        <body style="font-family:Arial, sans-serif; background:#f6f4ef; padding:40px; max-width:520px; margin:0 auto;">
-            <h2 style="text-align:center; color:{'#1f6f54' if is_correct else '#c0392b'};">{result_heading}</h2>
-            <p style="text-align:center; color:#555; margin-bottom:24px;">{question_data.get('question')}</p>
-            {option_rows}
-            <p style="text-align:center; color:#999; font-size:13px; margin-top:24px;">Your response has been recorded. You can review your overall progress from your CrackIt dashboard.</p>
-        </body>
-        </html>
-        """
+        return jsonify({"status": "success", "was_correct": is_correct, "correct_answer": correct})
     except Exception as e:
-        return f"<h2>Something went wrong: {str(e)}</h2>"
+        print(f"MCQ ANSWER API ERROR: {str(e)}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+
+# ==========================================
+# 🗺️ ROADMAP + YOUTUBE RECOMMENDATIONS PAGE
+# ==========================================
+@app.route('/roadmap')
+def roadmap_page():
+    """Renders the latest roadmap steps plus YouTube video recommendations
+    attached to weak / needs-improvement topics from the most recent evaluation."""
+    if 'user_id' not in session:
+        return redirect(url_for('index'))
+
+    user_email = session.get('email')
+    user_document_slug = get_doc_slug(user_email)
+    user_doc = db.collection("users").document(user_document_slug).get()
+    user_data = user_doc.to_dict() or {}
+
+    topics = user_data.get("topic_breakdown", [])
+    roadmap_steps = user_data.get("learning_roadmap", [])
+
+    return render_template('roadmap.html', topics=topics, roadmap=roadmap_steps)
 
 
 # ==========================================
@@ -1588,6 +1709,28 @@ def get_progress():
                 sum(s.get("communication_score", 0) for s in session_history) / len(session_history), 1
             )
 
+        # 📈 Bucket MCQ responses by day so the dashboard can chart accuracy over time
+        daily_mcq = defaultdict(lambda: {"total": 0, "correct": 0})
+        for m in mcq_list:
+            ts = m.get("answered_at")
+            if ts is None:
+                continue
+            try:
+                date_str = ts.strftime("%Y-%m-%d")
+            except AttributeError:
+                continue
+            daily_mcq[date_str]["total"] += 1
+            if m.get("was_correct"):
+                daily_mcq[date_str]["correct"] += 1
+
+        mcq_daily_accuracy = [
+            {
+                "date": d,
+                "accuracy": round((v["correct"] / v["total"]) * 100, 1) if v["total"] else 0
+            }
+            for d, v in sorted(daily_mcq.items())
+        ]
+
         return jsonify({
             "status": "success",
             "interview_sessions_count": len(session_history),
@@ -1595,7 +1738,8 @@ def get_progress():
             "session_history": session_history,
             "mcq_total": total_mcq,
             "mcq_correct": correct_mcq,
-            "mcq_accuracy": mcq_accuracy
+            "mcq_accuracy": mcq_accuracy,
+            "mcq_daily_accuracy": mcq_daily_accuracy
         })
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
